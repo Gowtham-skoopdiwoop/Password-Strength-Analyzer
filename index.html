@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Password Strength Analyzer by Gowtham</title>
+  
+  <style>
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: linear-gradient(135deg, #1e3c72, #2a5298);
+      margin: 0;
+    }
+
+    .container {
+      background: #ffffff;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      width: 420px;
+      text-align: center;
+      transition: 0.3s ease;
+    }
+
+    .container:hover {
+      transform: scale(1.02);
+      box-shadow: 0 12px 28px rgba(0,0,0,0.25);
+    }
+
+    h2 {
+      color: #222;
+      margin-bottom: 10px;
+    }
+
+    b {
+      color: #555;
+      display: block;
+      margin-bottom: 20px;
+    }
+
+    input[type="password"] {
+      width: 100%;
+      padding: 14px;
+      border: 2px solid #ccc;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      font-size: 16px;
+      outline: none;
+      transition: 0.3s ease;
+      box-sizing: border-box; /* ✅ Fix overflow issue */
+    }
+
+    input[type="password"]:focus {
+      border-color: #2a5298;
+      box-shadow: 0 0 8px rgba(42,82,152,0.5);
+    }
+
+    .strength {
+      height: 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      background: #ddd;
+      transition: width 0.4s ease, background 0.4s ease;
+    }
+
+    .weak { background: linear-gradient(90deg, #ff4e50, #f85032); width: 33%; }
+    .medium { background: linear-gradient(90deg, #ffb347, #ffcc33); width: 66%; }
+    .strong { background: linear-gradient(90deg, #56ab2f, #a8e063); width: 100%; }
+
+    #strengthText {
+      font-size: 15px;
+      font-weight: bold;
+      margin: 8px 0;
+    }
+
+    .suggestions {
+      text-align: left;
+      font-size: 14px;
+      color: #333;
+      background: #f9fafc;
+      padding: 12px;
+      border-radius: 10px;
+      margin-top: 12px;
+      border-left: 4px solid #2a5298;
+    }
+
+    .suggestions ul {
+      margin: 6px 0 0 18px;
+      padding: 0;
+    }
+
+    .good {
+      color: #2e7d32;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Password Strength Analyzer</h2>
+    <b>by Gowtham.RJ</b>
+    <input type="password" id="password" placeholder="Enter your password">
+    <div id="strengthBar" class="strength"></div>
+    <p id="strengthText"><b>Strength: </b>Not checked</p>
+    <div class="suggestions" id="suggestions"></div>
+  </div>
+
+  <script>
+    const passwordInput = document.getElementById("password");
+    const strengthBar = document.getElementById("strengthBar");
+    const strengthText = document.getElementById("strengthText");
+    const suggestions = document.getElementById("suggestions");
+
+    passwordInput.addEventListener("input", () => {
+      const password = passwordInput.value;
+      let strength = 0;
+      let advice = [];
+
+      // Strength Conditions
+      if (password.length >= 8) strength++;
+      else advice.push("Use at least 8 characters.");
+
+      if (/[A-Z]/.test(password)) strength++;
+      else advice.push("Add at least one uppercase letter.");
+
+      if (/[a-z]/.test(password)) strength++;
+      else advice.push("Add at least one lowercase letter.");
+
+      if (/[0-9]/.test(password)) strength++;
+      else advice.push("Include at least one number.");
+
+      if (/[^A-Za-z0-9]/.test(password)) strength++;
+      else advice.push("Use at least one special character (!,@,#,$, etc).");
+
+      // Reset UI if empty
+      if (password.length === 0) {
+        strengthBar.className = "strength";
+        strengthText.innerHTML = "<b>Strength:</b> Not checked";
+        suggestions.innerHTML = "";
+        return;
+      }
+
+      // Update Strength Display
+      if (strength <= 2) {
+        strengthBar.className = "strength weak";
+        strengthText.innerHTML = "<b>Strength:</b> Weak";
+      } else if (strength === 3 || strength === 4) {
+        strengthBar.className = "strength medium";
+        strengthText.innerHTML = "<b>Strength:</b> Medium";
+      } else {
+        strengthBar.className = "strength strong";
+        strengthText.innerHTML = "<b>Strength:</b> Strong";
+      }
+
+      // Show Suggestions
+      suggestions.innerHTML = advice.length > 0 
+        ? "<b>Suggestions:</b><ul>" + advice.map(a => `<li>${a}</li>`).join("") + "</ul>"
+        : "<span class='good'>✅ Good job! Your password is strong.</span>";
+    });
+  </script>
+</body>
+</html>
